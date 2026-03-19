@@ -1,0 +1,8 @@
+<?php include __DIR__ . '/includes/header.php';
+if($_SERVER['REQUEST_METHOD']==='POST'){verifyCsrf();$action=$_POST['action']??'';$id=(int)($_POST['id']??0);
+if($action==='delivered'&&$id>0){$st=db()->prepare('UPDATE orders SET status=? WHERE id=?');$st->execute(['delivered',$id]);}
+if($action==='delete'&&$id>0){$st=db()->prepare('DELETE FROM orders WHERE id=?');$st->execute([$id]);}
+header('Location: '.basePath(ADMIN_PATH.'/orders.php'));exit;}
+$orders=db()->query('SELECT * FROM orders ORDER BY id DESC')->fetchAll(); ?>
+<section class="card"><h2>الطلبات</h2><table class="table"><tr><th>#</th><th>العميل</th><th>الهاتف</th><th>المبلغ</th><th>الدفع</th><th>الحالة</th><th>إجراءات</th></tr><?php foreach($orders as $o):?><tr><td><?= (int)$o['id'] ?></td><td><?= e($o['customer_name']) ?></td><td><?= e($o['customer_phone']) ?></td><td>$<?= number_format((float)$o['total_amount'],2) ?></td><td><?= e($o['payment_method']) ?></td><td><?= e($o['status']) ?></td><td><form method="post" style="display:inline"><input type="hidden" name="<?=CSRF_KEY?>" value="<?=e(csrfToken())?>"><input type="hidden" name="action" value="delivered"><input type="hidden" name="id" value="<?= (int)$o['id'] ?>"><button class="btn">تم التسليم</button></form> <form method="post" style="display:inline" onsubmit="return confirm('حذف الطلب؟')"><input type="hidden" name="<?=CSRF_KEY?>" value="<?=e(csrfToken())?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int)$o['id'] ?>"><button class="btn">حذف</button></form></td></tr><?php endforeach;?></table></section>
+<?php include __DIR__ . '/includes/footer.php'; ?>
